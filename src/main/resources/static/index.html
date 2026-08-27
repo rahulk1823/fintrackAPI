@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Expense Management & Splitting</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 FinTrack API Testing</h1>
+            <p>Expense Management & Splitting System</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="transactions">Transactions</button>
+            <button class="tab-button" data-tab="expenses">Expense Splitting</button>
+            <button class="tab-button" data-tab="info">API Info</button>
+        </nav>
+
+        <!-- Transactions Tab -->
+        <div id="transactions" class="tab-content active">
+            <div class="section">
+                <h2>Create Transaction</h2>
+                <form id="createTransactionForm">
+                    <div class="form-group">
+                        <label>User ID:</label>
+                        <input type="number" id="txnUserId" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description:</label>
+                        <input type="text" id="txnDescription" placeholder="e.g., Coffee purchase" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount ($):</label>
+                        <input type="number" id="txnAmount" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="txnStatus">
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="PENDING">PENDING</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Transaction</button>
+                </form>
+                <div id="createTxnResponse" class="response"></div>
+            </div>
+
+            <div class="section">
+                <h2>View Transactions</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="listUserId" value="1" required>
+                </div>
+                <button onclick="listTransactions()" class="btn btn-secondary">Get Transactions</button>
+                <div id="listTxnResponse" class="response"></div>
+            </div>
+
+            <div class="section">
+                <h2>Get Transaction by ID</h2>
+                <div class="form-group">
+                    <label>Transaction ID:</label>
+                    <input type="number" id="getTxnId" required>
+                </div>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="getTxnUserId" value="1" required>
+                </div>
+                <button onclick="getTransaction()" class="btn btn-secondary">Get Transaction</button>
+                <div id="getTxnResponse" class="response"></div>
+            </div>
+
+            <div class="section">
+                <h2>Delete All Transactions</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="delTxnUserId" value="1" required>
+                </div>
+                <button onclick="deleteAllTransactions()" class="btn btn-danger">Delete All</button>
+                <div id="delTxnResponse" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Expense Splitting Tab -->
+        <div id="expenses" class="tab-content">
+            <div class="section">
+                <h2>Create Shared Expense</h2>
+                <form id="createExpenseForm">
+                    <div class="form-group">
+                        <label>Creator User ID:</label>
+                        <input type="number" id="expUserId" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description:</label>
+                        <input type="text" id="expDescription" placeholder="e.g., Dinner with friends" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Amount ($):</label>
+                        <input type="number" id="expAmount" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Split Type:</label>
+                        <select id="expSplitType" onchange="updateParticipantForm()">
+                            <option value="EQUAL">EQUAL Split</option>
+                            <option value="CUSTOM">CUSTOM Split</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Participant User IDs (comma-separated, e.g., 2,3,4):</label>
+                        <input type="text" id="expParticipants" placeholder="e.g., 2,3" required>
+                    </div>
+                    <div id="customSplitFields" style="display:none;">
+                        <label>Custom Split Amounts (comma-separated, e.g., 30.00,25.00):</label>
+                        <input type="text" id="expAmounts" placeholder="e.g., 30.00,25.00">
+                        <small>Leave empty for equal split</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Expense</button>
+                </form>
+                <div id="createExpResponse" class="response"></div>
+            </div>
+
+            <div class="section">
+                <h2>View Shared Expenses</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="listExpUserId" value="1" required>
+                </div>
+                <button onclick="listExpenses()" class="btn btn-secondary">Get Expenses</button>
+                <div id="listExpResponse" class="response"></div>
+            </div>
+
+            <div class="section">
+                <h2>Get Pending Balances</h2>
+                <div class="form-group">
+                    <label>User ID:</label>
+                    <input type="number" id="balanceUserId" value="1" required>
+                </div>
+                <button onclick="getPendingBalances()" class="btn btn-secondary">Get Balances</button>
+                <div id="balanceResponse" class="response"></div>
+            </div>
+        </div>
+
+        <!-- API Info Tab -->
+        <div id="info" class="tab-content">
+            <div class="section">
+                <h2>📚 API Endpoints</h2>
+                
+                <h3>Transaction Endpoints</h3>
+                <ul class="endpoint-list">
+                    <li>
+                        <strong>POST /api/v1/transactions</strong>
+                        <p>Create a new transaction</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>GET /api/v1/transactions</strong>
+                        <p>List all transactions for a user</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>GET /api/v1/transactions/{id}</strong>
+                        <p>Get a specific transaction</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>DELETE /api/v1/transactions</strong>
+                        <p>Delete all transactions for a user (soft-delete)</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                </ul>
+
+                <h3>Expense Splitting Endpoints</h3>
+                <ul class="endpoint-list">
+                    <li>
+                        <strong>POST /api/v1/expenses</strong>
+                        <p>Create a new shared expense</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>GET /api/v1/expenses</strong>
+                        <p>List all shared expenses (user is creator or participant)</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>GET /api/v1/expenses/{id}</strong>
+                        <p>Get a specific shared expense</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                    <li>
+                        <strong>GET /api/v1/expenses/balances</strong>
+                        <p>Get pending balance calculations for user</p>
+                        <code>Headers: X-User-ID: 1</code>
+                    </li>
+                </ul>
+
+                <h3>Sample Data</h3>
+                <div class="info-box">
+                    <p><strong>Recommended Test Scenario:</strong></p>
+                    <ol>
+                        <li>Create Transaction with User ID 1 (amount: $100.00)</li>
+                        <li>Create Shared Expense with User ID 1 (amount: $120.00, participants: 2,3)</li>
+                        <li>View Pending Balances for User ID 1</li>
+                        <li>Switch to User ID 2 and view their transactions</li>
+                    </ol>
+                </div>
+
+                <h3>Technology Stack</h3>
+                <ul>
+                    <li>Framework: Spring Boot 4.1.1</li>
+                    <li>Java: Version 21 (LTS)</li>
+                    <li>Database: H2 (in-memory)</li>
+                    <li>ORM: Spring Data JPA + Hibernate</li>
+                    <li>Build: Maven</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>FinTrack API | Running on localhost:8080</p>
+        <p>Built with Spring Boot | Test in Browser</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
